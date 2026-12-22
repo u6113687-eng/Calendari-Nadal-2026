@@ -1,0 +1,887 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap");
+
+/* Nadal 2026 — estils del calendari. Les classes són les del HTML original. */
+:root {
+  --ink: oklch(0.2 0.03 280);
+  --paper: oklch(0.965 0.028 92);
+  --paper-deep: oklch(0.91 0.04 90);
+  --tomato: oklch(0.66 0.22 28);
+  --mustard: oklch(0.86 0.17 92);
+  --pine: oklch(0.42 0.1 162);
+  --cobalt: oklch(0.5 0.21 266);
+  --bubblegum: oklch(0.83 0.12 350);
+  --font-display: "Bricolage Grotesque", "Arial Black", sans-serif;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --line: 3px solid var(--ink);
+  --pop: cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--ink) 14%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 26px 26px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+/* ---------- Capçalera ---------- */
+header {
+  text-align: center;
+  padding: 4.5rem 1.25rem 3rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--mustard);
+  border: var(--line);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+h1 {
+  margin: 2.25rem 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 19vw, 14rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--tomato);
+  text-shadow:
+    0.035em 0.035em 0 var(--ink),
+    0.07em 0.07em 0 var(--mustard);
+}
+
+.subtitle {
+  max-width: 34rem;
+  margin: 0 auto;
+  font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+  font-weight: 500;
+}
+
+.heart {
+  display: inline-block;
+  margin-top: 1.75rem;
+  color: var(--cobalt);
+  font-size: 1.75rem;
+  letter-spacing: 0.4em;
+  animation: wobble 2.6s ease-in-out infinite;
+}
+
+/* ---------- Intro ---------- */
+.intro {
+  width: min(40rem, calc(100% - 2.5rem));
+  margin: 1rem auto 0;
+  padding: 1.75rem 2rem;
+  background: var(--pine);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--ink);
+  font-size: 1.15rem;
+  font-weight: 500;
+  text-align: center;
+  transform: rotate(1deg);
+}
+
+/* ---------- Calendari ---------- */
+.calendar {
+  width: min(68rem, calc(100% - 2.5rem));
+  margin: 5.5rem auto 5rem;
+}
+
+.calendar-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.calendar-note {
+  width: fit-content;
+  margin: 1rem 0 2.5rem;
+  padding: 0.4rem 0.85rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  transform: rotate(-1deg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-flow: dense;
+  gap: 1.5rem;
+}
+
+.day {
+  --tile: var(--tomato);
+  --tile-ink: var(--ink);
+  --tilt: -1.5deg;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: end;
+  aspect-ratio: 1;
+  padding: 0.9rem 1rem;
+  background: var(--tile);
+  color: var(--tile-ink);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(var(--tilt));
+  transition:
+    transform 0.25s var(--pop),
+    box-shadow 0.25s var(--pop);
+}
+
+.day:nth-child(5n + 2) {
+  --tile: var(--mustard);
+}
+.day:nth-child(5n + 3) {
+  --tile: var(--pine);
+  --tile-ink: var(--paper);
+}
+.day:nth-child(5n + 4) {
+  --tile: var(--bubblegum);
+}
+.day:nth-child(5n + 5) {
+  --tile: var(--cobalt);
+  --tile-ink: var(--paper);
+}
+.day:nth-child(even) {
+  --tilt: 1.5deg;
+}
+.day:nth-child(3n) {
+  --tilt: -0.5deg;
+}
+
+.day .status {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.day .number {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+
+.day .month {
+  grid-column: 1;
+  grid-row: 3;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.day .emoji {
+  grid-column: 2;
+  grid-row: 3;
+  font-size: 1.9rem;
+  line-height: 1;
+  transition: transform 0.3s var(--pop);
+}
+
+.day:not(:disabled):hover {
+  transform: translate(-4px, -4px) rotate(calc(var(--tilt) * -1.5));
+  box-shadow: 11px 11px 0 var(--ink);
+}
+
+.day:not(:disabled):hover .emoji {
+  transform: scale(1.45) rotate(-14deg);
+}
+
+.day:not(:disabled):active {
+  transform: translate(4px, 4px) rotate(0deg);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Les fitxes grans: els dies que ja tenen sorpresa. */
+.day.special {
+  grid-column: span 2;
+  grid-row: span 2;
+  padding: 1.4rem 1.6rem;
+  border-radius: 28px;
+  box-shadow:
+    6px 6px 0 var(--ink),
+    12px 12px 0 var(--mustard);
+}
+
+.day.special:nth-child(5n + 2) {
+  box-shadow:
+    6px 6px 0 var(--ink),
+    12px 12px 0 var(--tomato);
+}
+
+.day.special:not(:disabled):hover {
+  box-shadow:
+    9px 9px 0 var(--ink),
+    18px 18px 0 var(--mustard);
+}
+
+.day.special .status {
+  font-size: 1.7rem;
+}
+
+.day.special .number {
+  font-size: clamp(5.5rem, 13vw, 9.5rem);
+}
+
+.day.special .month {
+  font-size: 0.95rem;
+}
+
+.day.special .emoji {
+  font-size: 3.75rem;
+}
+
+.day.big {
+  grid-column: span 2;
+  aspect-ratio: auto;
+}
+
+.day.locked {
+  cursor: pointer;
+  filter: saturate(0.75);
+}
+
+.day.locked:hover {
+  transform: translate(-4px, -4px) rotate(calc(var(--tilt) * -1.5));
+  box-shadow: 11px 11px 0 var(--ink);
+}
+
+.day:focus-visible,
+.close:focus-visible,
+.action:focus-visible {
+  outline: 4px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+/* ---------- Peu ---------- */
+footer {
+  padding: 3.5rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 2;
+  text-align: center;
+}
+
+/* ---------- Finestra de la sorpresa ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  padding: 1.25rem;
+  background: color-mix(in oklab, var(--ink) 78%, transparent);
+}
+
+.overlay.show {
+  display: grid;
+}
+
+.popup {
+  position: relative;
+  width: min(33rem, 100%);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  padding: 2.5rem 2rem 2rem;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 26px;
+  box-shadow: 12px 12px 0 var(--tomato);
+  animation: pop-in 0.4s var(--pop);
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: var(--tomato);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.3s var(--pop);
+}
+
+.close:hover {
+  transform: rotate(90deg) scale(1.1);
+}
+
+.popup-date {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  background: var(--mustard);
+  border: var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.popup-emoji {
+  width: fit-content;
+  margin-top: 1.25rem;
+  font-size: 4.5rem;
+  line-height: 1;
+  animation: bounce 1.6s ease-in-out infinite;
+}
+
+.popup h2 {
+  margin: 1rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.popup p {
+  margin: 0 0 1rem;
+}
+
+.popup input,
+.popup textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  background: oklch(1 0 0);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: box-shadow 0.2s var(--pop);
+}
+
+.popup textarea {
+  min-height: 7rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.popup input:focus,
+.popup textarea:focus {
+  box-shadow: 5px 5px 0 var(--cobalt);
+}
+
+.action {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  background: var(--cobalt);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--pop),
+    box-shadow 0.2s var(--pop);
+}
+
+.action:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.action:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.feedback {
+  margin-top: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.feedback:not(:empty) {
+  padding: 0.75rem 1rem;
+  background: var(--mustard);
+  border: var(--line);
+  border-radius: 14px;
+  animation: pop-in 0.35s var(--pop);
+}
+
+/* ---------- Joc de parelles ---------- */
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.memory-card {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--cobalt);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--pop),
+    box-shadow 0.2s var(--pop);
+}
+
+.memory-card:nth-child(3n + 2) {
+  background: var(--tomato);
+}
+
+.memory-card:nth-child(3n) {
+  background: var(--pine);
+}
+
+.memory-card:not(.up):hover {
+  transform: translate(-2px, -2px) rotate(-3deg);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.memory-card.up {
+  background: oklch(1 0 0);
+  cursor: default;
+  animation: flip 0.35s var(--pop);
+}
+
+.memory-card.done {
+  background: var(--bubblegum);
+  box-shadow: none;
+  animation: match 0.5s var(--pop);
+}
+
+.memory-card:focus-visible,
+.gate-code input:focus-visible {
+  outline: 4px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.popup .memory-info {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.memory-win {
+  margin: 0 0 1.25rem;
+}
+
+/* ---------- Joc de la carta (dia 22) ---------- */
+.chase {
+  position: relative;
+  height: 14rem;
+  margin: 1.25rem 0 0.75rem;
+  overflow: hidden;
+  background-color: var(--bubblegum);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--ink) 22%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 18px 18px;
+  border: var(--line);
+  border-radius: 20px;
+}
+
+.chase-target {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0;
+  background: var(--mustard);
+  border: var(--line);
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: inherit;
+  font-size: 2.1rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    left 0.3s var(--pop),
+    top 0.3s var(--pop);
+}
+
+.chase-target span {
+  display: block;
+  animation: match 0.45s var(--pop);
+}
+
+.chase-target:focus-visible {
+  outline: 4px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.chase-line {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.chase-line:not(:empty) {
+  padding: 0.3rem 0.65rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+}
+
+.popup .chase-info,
+.popup .quiz-step {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.popup .quiz-step {
+  margin-bottom: 0.5rem;
+  color: var(--cobalt);
+}
+
+.chase-win {
+  margin: 0 0 1.25rem;
+}
+
+.popup .letter {
+  padding: 1.25rem 1.4rem;
+  background: oklch(1 0 0);
+  border: var(--line);
+  border-radius: 6px 20px 20px 20px;
+  box-shadow: 6px 6px 0 var(--bubblegum);
+  transform: rotate(-1deg);
+  animation: pop-in 0.45s var(--pop);
+}
+
+/* ---------- Pàgina del codi ---------- */
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 2rem 1.25rem;
+}
+
+.gate-card {
+  width: min(31rem, 100%);
+  padding: 2.75rem 2rem 2.25rem;
+  background: oklch(0.99 0.012 92);
+  border: var(--line);
+  border-radius: 28px;
+  box-shadow: 12px 12px 0 var(--tomato);
+  text-align: center;
+  animation: pop-in 0.4s var(--pop);
+}
+
+.gate-title {
+  margin: 2rem 0 1.25rem;
+  font-size: clamp(3.25rem, 14vw, 5.25rem);
+}
+
+.gate-text {
+  margin: 0 auto;
+  max-width: 24rem;
+  font-weight: 500;
+}
+
+.gate-code {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.85rem;
+  margin: 1.75rem 0;
+}
+
+.gate-code label {
+  display: grid;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gate-code input {
+  width: 6rem;
+  height: 6rem;
+  padding: 0;
+  background: oklch(1 0 0);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 5px 5px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+  transition: box-shadow 0.2s var(--pop);
+}
+
+.gate-code input::placeholder {
+  color: color-mix(in oklab, var(--ink) 22%, transparent);
+}
+
+.gate-code input:focus {
+  box-shadow: 7px 7px 0 var(--cobalt);
+}
+
+.gate-slash {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 6rem;
+}
+
+/* ---------- Pàgina privada de les respostes ---------- */
+.answers {
+  width: min(44rem, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: 3.5rem 0 5rem;
+}
+
+.answers h1 {
+  margin: 1.75rem 0 1rem;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+}
+
+.answers input {
+  display: block;
+  width: 100%;
+  margin: 1.5rem 0 1rem;
+  padding: 0.85rem 1rem;
+  background: oklch(1 0 0);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.answer-card {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  background: oklch(1 0 0);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.answer-card h2 {
+  margin: 0.4rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.answer-card p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+/* ---------- Animacions ---------- */
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.08);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg);
+  }
+}
+
+@keyframes flip {
+  from {
+    transform: rotateY(90deg) scale(0.9);
+  }
+  to {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes match {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Si només hi ha fitxes grans (sense dies tancats), omplen tota la fila. */
+@media (min-width: 30.01rem) {
+  .grid:not(:has(.day:not(.special))) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid:not(:has(.day:not(.special))) .day.special {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 56rem) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .grid:has(.day.special) {
+    row-gap: 1.75rem;
+  }
+  .day.special {
+    grid-row: auto;
+    aspect-ratio: auto;
+    min-height: 11rem;
+  }
+  .gate-card {
+    padding: 2.25rem 1.25rem 1.75rem;
+  }
+  .gate-code input {
+    width: 5rem;
+    height: 5rem;
+    font-size: 2.5rem;
+  }
+  .gate-slash {
+    line-height: 5rem;
+  }
+  .intro {
+    padding: 1.25rem;
+    font-size: 1rem;
+  }
+  .popup {
+    padding: 2.25rem 1.25rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

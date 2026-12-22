@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nadal 2026</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- PÀGINA DEL CODI: el que es veu abans d'entrar -->
+    <main class="gate" id="gate">
+      <form class="gate-card" onsubmit="checkCode(event)">
+        <div class="eyebrow">Accés restringit · només per a tu</div>
+        <h1 class="gate-title">Un moment!</h1>
+        <p class="gate-text">
+          Abans d'entrar, demostra que ets tu. El codi és
+          <strong>el dia que vam començar a sortir</strong>.
+        </p>
+        <div class="gate-code">
+          <label>
+            <span>Dia</span>
+            <input
+              id="codeDay"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="DD"
+              autocomplete="off"
+            />
+          </label>
+          <span class="gate-slash" aria-hidden="true">/</span>
+          <label>
+            <span>Mes</span>
+            <input
+              id="codeMonth"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="MM"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+        <button type="submit" class="action">Entrar ♡</button>
+        <div class="feedback" id="codeFeedback" role="alert"></div>
+      </form>
+    </main>
+
+    <!-- LA WEB: amagada fins que el codi és correcte -->
+    <div id="site" hidden>
+      <header>
+        <div class="eyebrow">Una sorpresa per cada dia · Nadal 2026</div>
+        <h1>Nadal:<br />2026</h1>
+        <p class="subtitle">
+          20 dies amb algunes sorpreses perquè no em sentis tan lluny
+        </p>
+      </header>
+
+      <div class="intro">
+        Comença el compte enrere per tornar-nos a veure...<br />
+        Cada dia tindràs una sorpresa<br />
+        Però no facis trampes, que te conec eh
+      </div>
+
+      <main class="calendar">
+        <div class="calendar-title">Calendari Nadal 2026</div>
+        <p class="calendar-note">
+          Obre una casella cada dia, SENSE FER TRAMPES! <br />
+          (encara que vulguis no en pots fer, que ja sé que ets molt impacient
+          <br />
+          i que ho vols veure tot abans de temps...)
+        </p>
+        <div class="grid" id="calendar"></div>
+      </main>
+
+      <footer>22.12.2026 — 10.01.2027</footer>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="popup">
+        <button class="close" onclick="closePopup()">×</button>
+        <div class="popup-date" id="popupDate"></div>
+        <div class="popup-emoji" id="popupEmoji"></div>
+        <h2 id="popupTitle"></h2>
+        <div id="popupContent"></div>
+      </div>
+    </div>
+
+    <script>
+      const days = [
+        {
+          date: "2026-12-22",
+          number: "22",
+          month: "Desembre",
+          emoji: "💌",
+          title: "Primer dia",
+          text: "Realment, sa carta ja l'has llegida. Ja saps que t'he preparat un calendari d'advent amb els dies que no estaré amb tu.<br><br> Esper que t'agradi molt i que serveixi per no sentir-nos tant lluny aquests dies. <br><br>Com veus, aquests tres dies són es dies que tindràs aquesta web, i obriràs un sobre fins dia 24. Després, el Tió te durà la resta.<br><br> T'estim molt, molt, ja ho saps <4",
+          chase: true,
+        },
+        {
+          date: "2026-12-23",
+          number: "23",
+          month: "Desembre",
+          emoji: "📝",
+          title: "Ara faràs un joc, avam que saps de noltros",
+          text: "He preparat unes quantes preguntes tontes per veure si saps una mica de noltros.",
+          game: true,
+          quiz: true,
+        },
+        {
+          date: "2026-12-24",
+          number: "24",
+          month: "Desembre",
+          emoji: "🎄",
+          title: "Dia del Tió!",
+          text: "Avui toca fer cagar el Tió. Com que jo no hi soc, el tió te deixarà es meu regal aquesta nit. Esper que t'agradi molt, i que aquest regal sigui una manera de passar millor aquestes dies separades. T'estim molt, molt.",
+        },
+      ];
+
+      // NO ES PODEN OBRIR LES CASELLES ABANS DE LA DATA, excepte si PREVIEW_MODE és true.
+      const PREVIEW_MODE = false;
+
+      // EL CODI PER ENTRAR: el dia que vam començar a sortir (10 d'abril)
+      const ENTRY_DAY = 10;
+      const ENTRY_MONTH = 4;
+
+      // ELS DIBUIXOS DEL JOC DE PARELLES DEL DIA 23
+      const MEMORY_SYMBOLS = ["🎄", "🎁", "⭐", "🧦", "☃️", "🕯️"];
+
+      // EL JOC DEL DIA 22: quantes vegades ha d'atrapar la carta, i què li diu cada vegada
+      const CHASE_GOAL = 5;
+      const CHASE_LINES = [
+        "Ue, molt bé! Una",
+        "Dues! Vas molt lenta, corre.",
+        "Tres. Ànims...",
+        "Quatre! Només en falta una!",
+      ];
+
+      // LES PREGUNTES DEL DIA 23
+      // No tenen resposta correcta. Per afegir-ne una, afegeix una línia entre cometes.
+      const QUIZ = [
+        "Si haguessis d'escollir un lloc on anar de viatge amb jo, on seria?",
+        "Hi ha alguna cosa que encara no hàgim fet juntes i que et faci especial il·lusió fer algun dia?",
+        "Si haguessis de descriure la nostra relació amb tres paraules, quines serien?",
+        "Si mos tocassin 10.000 € i els haguéssim de gastar juntes, què trobes que faríem?",
+        "Diguem alguna cosa que te faci il·lusió dir-me, o alguna cosa que no m'has dit mai, no sé, lo que vulguis.",
+      ];
+
+      // El missatge que surt quan ha respost totes les preguntes
+      const QUIZ_DONE =
+        "Ara que ja has respost, que sàpigues que lo que has posat jo ho puc llegir eh... jajajaj <br> Esper que t'ho hagis currat una mica <br> Fins demà! <br>T'estim";
+
+      // ON ES GUARDEN LES RESPOSTES (no ho toquis: si ho canvies, no es guardaran)
+      const ANSWERS_URL =
+        "https://c--f3574455-8960-4e50-b25a-9a4dd1e43c96-prod.lovable.cloud/rest/v1/quiz_answers";
+      const ANSWERS_KEY = "sb_publishable_jt4tUlxdKEd1kyYfDDM8-Q_tWA2hNs-";
+
+      /* ---------- Pàgina del codi ---------- */
+      function enterSite() {
+        document.getElementById("gate").hidden = true;
+        document.getElementById("site").hidden = false;
+        window.scrollTo(0, 0);
+      }
+
+      function checkCode(event) {
+        event.preventDefault();
+        const day = document.getElementById("codeDay").value.trim();
+        const month = document.getElementById("codeMonth").value.trim();
+        const onlyDigits = /^\d{1,2}$/;
+        const correct =
+          onlyDigits.test(day) &&
+          onlyDigits.test(month) &&
+          Number(day) === ENTRY_DAY &&
+          Number(month) === ENTRY_MONTH;
+
+        if (correct) {
+          sessionStorage.setItem("nadal2026-entrada", "ok");
+          enterSite();
+        } else {
+          document.getElementById("codeFeedback").textContent =
+            "Què fort que t'hàgis equivocat. Torna-ho a provar i encerta siusplau";
+        }
+      }
+
+      /* ---------- Calendari ---------- */
+      function todayString() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function renderCalendar() {
+        const calendar = document.getElementById("calendar");
+        const today = todayString();
+
+        days.forEach((day, index) => {
+          const unlocked = PREVIEW_MODE || today >= day.date;
+          const button = document.createElement("button");
+          button.className = "day";
+
+          if (day.big) button.classList.add("big");
+          else if (index === 0 || index === 1 || index === 2) {
+            button.classList.add("special");
+          }
+
+          button.disabled = false;
+          button.classList.toggle("locked", !unlocked);
+          button.innerHTML = `
+      <span class="status">${unlocked ? "♡" : "🔒"}</span>
+      <span class="number">${day.number}</span>
+      <span class="month">${day.month}</span>
+      <span class="emoji">${unlocked ? day.emoji : "✧"}</span>
+    `;
+
+          button.addEventListener("click", () => {
+            if (!unlocked) {
+              alert("Eeeeh, que no pots fer trampes! Espera una mica...");
+              return;
+            }
+
+            openDay(day);
+          });
+          calendar.appendChild(button);
+        });
+      }
+
+      function openDay(day) {
+        document.getElementById("popupDate").textContent =
+          day.number + " de " + day.month;
+        document.getElementById("popupEmoji").textContent = day.emoji;
+        document.getElementById("popupTitle").textContent = day.title;
+
+        let html = "";
+
+        if (day.chase) {
+          html += `
+      <div id="chaseArea">
+        <p><strong>Sa carta s'ha escapat!</strong> Atrapa-la ${CHASE_GOAL} vegades per poder-la llegir.</p>
+        <div class="chase">
+          <button type="button" class="chase-target" id="chaseTarget" aria-label="Atrapa la carta"><span>💌</span></button>
+          <div class="chase-line" id="chaseLine"></div>
+        </div>
+        <p class="chase-info" id="chaseInfo"></p>
+      </div>
+    `;
+        } else {
+          html += `<p>${day.text}</p>`;
+        }
+
+        if (day.game) {
+          html += `
+      <p><strong>Però primer, un joc:</strong> troba totes ses parelles i te sortiran ses preguntes.</p>
+      <div class="memory" id="memory"></div>
+      <p class="memory-info" id="memoryInfo"></p>
+      <div id="afterGame"></div>
+    `;
+        } else if (day.quiz) {
+          html += `<div id="quizArea"></div>`;
+        }
+
+        if (day.treasure) {
+          html += `
+      <p><strong>Quina és la paraula que sempre diem quan ens fa riure alguna cosa?</strong></p>
+      <input id="treasureAnswer" placeholder="La paraula secreta...">
+      <button class="action" onclick="checkTreasure()">Desbloquejar</button>
+      <div class="feedback" id="treasureFeedback"></div>
+    `;
+        }
+
+        if (day.link) {
+          html += `
+      <a class="action" href="${day.link}" target="_blank">
+        ${day.linkText}
+      </a>
+    `;
+        }
+
+        if (day.physical) {
+          html += `
+      <p><em>El teu regal físic t'espera a la capseta. No facis trampes! ♡</em></p>
+    `;
+        }
+
+        document.getElementById("popupContent").innerHTML = html;
+        document.getElementById("overlay").classList.add("show");
+
+        if (day.chase) startChase(day);
+        if (day.game) startMemory(day);
+        else if (day.quiz) showQuestion(0);
+      }
+
+      /* ---------- Joc de la carta (dia 22) ---------- */
+      let chaseTimer = null;
+
+      function startChase(day) {
+        const target = document.getElementById("chaseTarget");
+        const line = document.getElementById("chaseLine");
+        const info = document.getElementById("chaseInfo");
+        let caught = 0;
+        let spot = null;
+
+        // Un lloc nou per a la carta (en % del requadre), prou lluny d'on era.
+        function move() {
+          let next = { x: 37, y: 30 };
+          for (let tries = 0; tries < 20; tries++) {
+            next = { x: 2 + Math.random() * 70, y: 4 + Math.random() * 56 };
+            if (!spot) break;
+            if (Math.hypot(next.x - spot.x, next.y - spot.y) >= 28) break;
+          }
+          spot = next;
+          target.style.left = spot.x + "%";
+          target.style.top = spot.y + "%";
+        }
+
+        // La carta canvia de lloc tota sola, cada vegada una mica més ràpid.
+        function restartTimer() {
+          clearInterval(chaseTimer);
+          chaseTimer = setInterval(move, 1150 - caught * 90);
+        }
+
+        function updateInfo() {
+          info.textContent = `Atrapada: ${caught}/${CHASE_GOAL}`;
+        }
+
+        target.addEventListener("click", () => {
+          caught++;
+          if (caught >= CHASE_GOAL) {
+            clearInterval(chaseTimer);
+            document.getElementById("chaseArea").innerHTML = `
+        <div class="feedback chase-win">Atrapada! Ja la pots llegir ↓</div>
+        <p class="letter">${day.text}</p>
+      `;
+            return;
+          }
+          line.textContent = CHASE_LINES[caught - 1] || "";
+          // Torna a posar el dibuix perquè faci el saltet
+          target.innerHTML = "<span>💌</span>";
+          updateInfo();
+          move();
+          restartTimer();
+        });
+
+        move();
+        updateInfo();
+        restartTimer();
+      }
+
+      /* ---------- Joc de parelles ---------- */
+      function startMemory(day) {
+        const board = document.getElementById("memory");
+        const info = document.getElementById("memoryInfo");
+        const deck = [...MEMORY_SYMBOLS, ...MEMORY_SYMBOLS];
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+
+        let open = []; // les cartes girades ara mateix
+        let found = 0;
+        let moves = 0;
+        let waiting = false;
+
+        function updateInfo() {
+          info.textContent = `Intents: ${moves} · Parelles: ${found}/${MEMORY_SYMBOLS.length}`;
+        }
+
+        function show(card) {
+          card.classList.add("up");
+          card.textContent = card.dataset.symbol;
+        }
+
+        function hide(card) {
+          card.classList.remove("up");
+          card.textContent = "✧";
+        }
+
+        deck.forEach((symbol) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "memory-card";
+          card.dataset.symbol = symbol;
+          card.textContent = "✧";
+
+          card.addEventListener("click", () => {
+            if (waiting || card.classList.contains("up")) return;
+            show(card);
+            open.push(card);
+            if (open.length < 2) return;
+
+            moves++;
+            const [first, second] = open;
+            open = [];
+
+            if (first.dataset.symbol === second.dataset.symbol) {
+              first.classList.add("done");
+              second.classList.add("done");
+              found++;
+              if (found === MEMORY_SYMBOLS.length) {
+                document.getElementById("afterGame").innerHTML =
+                  `<div class="feedback memory-win">Totes les parelles en ${moves} intents! Ara, les preguntes ↓</div>` +
+                  (day.quiz ? `<div id="quizArea"></div>` : "");
+                if (day.quiz) showQuestion(0);
+              }
+            } else {
+              waiting = true;
+              setTimeout(() => {
+                hide(first);
+                hide(second);
+                waiting = false;
+              }, 900);
+            }
+            updateInfo();
+          });
+
+          board.appendChild(card);
+        });
+
+        updateInfo();
+      }
+
+      /* ---------- Preguntes (dia 23) ---------- */
+      // Ensenya la pregunta número "index" (0 és la primera).
+      function showQuestion(index) {
+        const area = document.getElementById("quizArea");
+
+        if (index >= QUIZ.length) {
+          area.innerHTML = `<div class="feedback">${QUIZ_DONE}</div>`;
+          return;
+        }
+
+        const isLast = index + 1 >= QUIZ.length;
+        area.innerHTML = `
+      <form onsubmit="sendAnswer(event, ${index})">
+        <p class="quiz-step">Pregunta ${index + 1} de ${QUIZ.length}</p>
+        <p><strong>${QUIZ[index]}</strong></p>
+        <textarea id="quizAnswer" placeholder="Escriu la resposta..." maxlength="4000"></textarea>
+        <button type="submit" class="action" id="quizButton">${isLast ? "Enviar ♡" : "Següent ♡"}</button>
+        <div class="feedback" id="feedback"></div>
+      </form>
+    `;
+      }
+
+      // Guarda la resposta i passa a la pregunta següent.
+      async function sendAnswer(event, index) {
+        event.preventDefault();
+        const answer = document.getElementById("quizAnswer").value.trim();
+        const feedback = document.getElementById("feedback");
+        const button = document.getElementById("quizButton");
+
+        if (answer === "") {
+          feedback.textContent = "Ei, escriu alguna cosa primer :)";
+          return;
+        }
+
+        button.disabled = true;
+        let saved = false;
+        try {
+          const response = await fetch(ANSWERS_URL, {
+            method: "POST",
+            headers: {
+              apikey: ANSWERS_KEY,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify({
+              question_number: index + 1,
+              question: QUIZ[index],
+              answer: answer,
+            }),
+          });
+          saved = response.ok;
+        } catch (error) {
+          saved = false;
+        }
+
+        if (saved) {
+          showQuestion(index + 1);
+        } else {
+          button.disabled = false;
+          feedback.textContent =
+            "Ui, no s'ha pogut guardar. Torna-ho a provar!";
+        }
+      }
+
+      function checkTreasure() {
+        const answer = document
+          .getElementById("treasureAnswer")
+          .value.toLowerCase()
+          .trim();
+        const feedback = document.getElementById("treasureFeedback");
+
+        if (answer === "iuju") {
+          feedback.textContent = "HO HAS TROBAT! Ets la millor. ♡";
+        } else {
+          feedback.textContent = "Pista: és una expressió molt nostra...";
+        }
+      }
+
+      function closePopup() {
+        clearInterval(chaseTimer);
+        document.getElementById("overlay").classList.remove("show");
+      }
+
+      document
+        .getElementById("overlay")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closePopup();
+        });
+
+      renderCalendar();
+
+      // Si ja ha posat el codi en aquesta pestanya, no el torna a demanar.
+      if (sessionStorage.getItem("nadal2026-entrada") === "ok") enterSite();
+    </script>
+  </body>
+</html>
