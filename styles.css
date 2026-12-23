@@ -885,3 +885,69 @@ footer {
     transition: none !important;
   }
 }
+
+/* ---------- JOC DEL TIÓ ---------- */
+
+.tio-game {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+#tioCharacter {
+  font-size: 90px;
+  margin: 20px 0;
+  display: inline-block;
+}
+
+#tioMessage {
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 45px;
+}
+
+#tioProgress {
+  margin: 15px 0;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+#tioButton {
+  margin: 15px auto;
+  cursor: pointer;
+}
+
+#tioButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tio-bounce {
+  animation: tioBounce 0.4s ease;
+}
+
+@keyframes tioBounce {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-25px) rotate(-8deg);
+  }
+  60% {
+    transform: translateY(5px) rotate(8deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.tio-present {
+  font-size: 85px;
+  margin: 20px auto 5px;
+  cursor: pointer;
+  animation: tioBounce 0.8s infinite;
+}
+
+#tioGift p {
+  font-weight: 600;
+  margin-top: 10px;
+}

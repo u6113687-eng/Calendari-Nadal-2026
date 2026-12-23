@@ -112,6 +112,7 @@
           month: "Desembre",
           emoji: "🎄",
           title: "Dia del Tió!",
+          tió: true,
           text: "Avui toca fer cagar el Tió. Com que jo no hi soc, el tió te deixarà es meu regal aquesta nit. Esper que t'agradi molt, i que aquest regal sigui una manera de passar millor aquestes dies separades. T'estim molt, molt.",
         },
       ];
@@ -142,7 +143,7 @@
         "Hi ha alguna cosa que encara no hàgim fet juntes i que et faci especial il·lusió fer algun dia?",
         "Si haguessis de descriure la nostra relació amb tres paraules, quines serien?",
         "Si mos tocassin 10.000 € i els haguéssim de gastar juntes, què trobes que faríem?",
-        "Diguem alguna cosa que te faci il·lusió dir-me, o alguna cosa que no m'has dit mai, no sé, lo que vulguis.",
+        "Diga'm alguna cosa que te faci il·lusió dir-me, o alguna cosa que no m'has dit mai, no sé, lo que vulguis.",
       ];
 
       // El missatge que surt quan ha respost totes les preguntes
@@ -248,6 +249,20 @@
           html += `<p>${day.text}</p>`;
         }
 
+        if (day.tió) {
+          html += `
+    <div class="tio-game">
+      <div id="tioCharacter">🪵</div>
+      <p id="tioMessage">El Tió està preparat... Agafa es bastó!</p>
+      <div id="tioProgress">Cops: 0/10</div>
+      <button class="action" id="tioButton" onclick="hitTio()">
+        🪄 Cop de bastó!
+      </button>
+      <div id="tioGift"></div>
+    </div>
+  `;
+        }
+
         if (day.game) {
           html += `
       <p><strong>Però primer, un joc:</strong> troba totes ses parelles i te sortiran ses preguntes.</p>
@@ -288,6 +303,7 @@
         if (day.chase) startChase(day);
         if (day.game) startMemory(day);
         else if (day.quiz) showQuestion(0);
+        if (day.tió) startTio(day);
       }
 
       /* ---------- Joc de la carta (dia 22) ---------- */
@@ -481,6 +497,87 @@
           feedback.textContent =
             "Ui, no s'ha pogut guardar. Torna-ho a provar!";
         }
+      }
+
+      /* ---------- Joc del Tió (dia 24) ---------- */
+
+      let tioHits = 0;
+
+      const TIO_MESSAGES = [
+        "Així no cagarà res!",
+        "Fluixa quets",
+        "Ai, ai...!",
+        "iujuiujuiujuuuuuu",
+        "Lenta lenta lenta",
+        "PERDONA!!! TENS NOVIA??????",
+        "guapa guapa guapa guapa guapa",
+        "t'estim molt molt molt molt molt",
+        "Ueeee! Ja ha cagat!",
+        "BON NADAL!💩💋👩🏼‍❤️‍💋‍👩🏼",
+      ];
+
+      function startTio() {
+        tioHits = 0;
+        document.getElementById("tioCharacter").textContent = "🪵";
+        document.getElementById("tioMessage").textContent =
+          "El Tió està preparat... Agafa es bastó!";
+        document.getElementById("tioProgress").textContent = "Cops: 0/10";
+        document.getElementById("tioButton").disabled = false;
+        document.getElementById("tioGift").innerHTML = "";
+      }
+
+      function hitTio() {
+        tioHits++;
+
+        const character = document.getElementById("tioCharacter");
+        const message = document.getElementById("tioMessage");
+        const progress = document.getElementById("tioProgress");
+        const button = document.getElementById("tioButton");
+
+        character.textContent = tioHits % 2 === 0 ? "🪵" : "🎄";
+        character.classList.remove("tio-bounce");
+
+        void character.offsetWidth;
+        character.classList.add("tio-bounce");
+
+        message.textContent = TIO_MESSAGES[tioHits - 1];
+        progress.textContent = `Cops: ${tioHits}/10`;
+
+        if (tioHits === 10) {
+          button.disabled = true;
+          button.textContent = "El Tió ja ha cagat!";
+
+          document.getElementById("tioGift").innerHTML = `
+      <div class="tio-present" onclick="openTioGift()">
+        🎁
+      </div>
+      <p>Ueeee! Ha cagat un regal! Toca'l!</p>
+    `;
+        }
+      }
+
+      function openTioGift() {
+        document.getElementById("tioGift").innerHTML = `
+    <div class="feedback">
+      <h2>Bon Nadal!</h2>
+      <p>
+        Avui m'agradaria molt poder ser a casa amb tu,
+        i fer cagar el Tió juntes. Igualment, encara que no hi sigui <br/>
+t'ha duit un regal de part meua.
+        <br><br>
+        Avui a la nit ho sabràs, però t'ho explic (encara que alomillor ja ho saps).
+<br><br>
+        Aquesta nit, rebràs una caixa amb la resta de calendari d'advent, que t'he preparat amb una tonteria cada dia. <br/>
+        Hi ha un regal que m'he oblidat, però te'l portaré quan torni.
+<br><br>
+        Ja ho veuràs, perquè quan obris es sobre ho llegiràs, però no te posis trista si veus que falta una carta que t'havia d'escriure. <br/>
+        He decidit que te la vull fer a mà, i que te la vull fer bé perquè sigui un record polit.
+        Esper que me puguis perdonar ☹️, no he tingut tot es temps que hauria volgut per preparar-t'ho tot bé i que quedès com volia. <br/> 
+        <br><br>
+        Perdó. Esper que que m'estimis igualment. 😞
+      </p>
+    </div>
+  `;
       }
 
       function checkTreasure() {
